@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#5846d1">
+<title>Зачётка · Учебный план</title>
+<link rel="icon" href="cap32.png">
+<link rel="stylesheet" href="ui.css"></head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M2 15 19 7l17 8-17 8Z" fill="currentColor"/><path d="M9 21.5 19 26l10-4.5V27q-10 7-20 0Z" fill="currentColor"/><path d="M34 16v10" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>Зачётка</div>
+  <nav aria-label="Разделы"><button data-page="list" aria-pressed="true"><i data-i="grid"></i>Обзор</button><button data-page="courses" aria-pressed="false"><i data-i="book"></i>Дисциплины</button></nav>
+  <div class="tools"><a id="cab" class="cab" href="https://lkstudy.tusur.ru/study/plan?sem=9" target="_blank" rel="noopener noreferrer" aria-label="Личный кабинет ТУСУР"><span>Личный кабинет</span><i data-i="out"></i></a><button id="theme" class="square" title="Сменить тему" aria-label="Сменить тему"><i data-i="moon"></i></button><button id="guide" class="square" title="О данных и сохранении" aria-label="О данных и сохранении"><i data-i="info"></i></button></div>
+</div></header>
+<div class="wrap">
+<div id="syncBar" class="syncBar" role="region" aria-label="Связь с учебным планом">
+ <span id="syncText" aria-live="polite">Подготовка к обновлению…</span>
+ <a id="syncLogin" class="secondary" target="_blank" rel="noreferrer noopener" href="https://lkstudy.tusur.ru/study/plan?sem=9" hidden>Войти в ТУСУР</a>
+ <label><input type="checkbox" id="autoCheck" checked> При открытии</label>
+ <button id="syncNow" class="primary">Обновить из ТУСУРа</button>
+</div></div>
+<main class="wrap" id="desk" hidden>
+  <div class="titlebar"><div><h1 id="title">Учебный план</h1><div class="stamp"><i data-i="calendar"></i><span id="stamp"></span></div></div>
+  <div class="segments" aria-label="Семестр" role="group"><button data-sem="0">Все</button><button data-sem="7">7 семестр</button><button data-sem="8">8 семестр</button><button data-sem="9">9 семестр</button></div></div>
+  <div id="metrics" class="metrics"></div>
+  <section class="panel">
+    <div class="controls"><div id="tabs" class="tabs"></div><div class="filters">
+      <label class="search"><i data-i="search"></i><input id="query" type="search" placeholder="Найти работу" autocomplete="off" aria-label="Поиск по работам и дисциплинам"></label>
+      <label class="select"><i data-i="filter"></i><select id="filter" aria-label="Статус"><option value="">Все статусы</option><option value="todo">К сдаче</option><option value="check">На проверке</option><option value="done">Зачтено</option></select><i data-i="down"></i></label>
+    </div></div>
+    <div id="list"></div>
+    <div class="foot"><span id="total" aria-live="polite"></span><button id="up">Наверх <i data-i="up"></i></button></div>
+  </section>
+  <footer>ТУСУР <span>·</span> <span id="bottom">Статусы можно менять на этом устройстве</span><button id="how">Как обновить данные?</button></footer>
+</main>
+<section id="gate" class="wrap gate" hidden>
+  <div class="lock"><i data-i="book"></i></div>
+<h1>Учебный план ТУСУРа</h1>
+<p id="reason">Войдите в личный кабинет в том же профиле Chrome. Расширение читает 7, 8 и 9-й семестры в фоновых вкладках и собирает сводку на этом устройстве.</p>
+<button id="openfile" class="secondary">Открыть сохранённый план</button>
+<p class="privacy">Для просмотра без входа подойдёт HTML или JSON из «Зачётки».</p></section>
+<input type="file" accept=".json,.html,application/json,text/html" id="import" hidden>
+<script type="application/json" id="seed"></script>
+<noscript>Для просмотра учебного плана включите JavaScript в браузере.</noscript>
+<dialog id="modal" aria-labelledby="heading"><div id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="dashboard.js"></script>
+<script src="sync.js"></script></body></html>
