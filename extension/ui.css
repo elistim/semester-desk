@@ -34,5 +34,17 @@ dialog,.gate{color:var(--ink);background:var(--paper);padding:28px;width:min(490
 .syncBar label{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
 .syncBar input{accent-color:#5c48d7;width:15px;height:15px}
 .titlebar{margin-top:24px}.gate{margin-top:7vh}
+.titlebar{flex-wrap:wrap}
+.titlebar .segments{flex-wrap:wrap;min-width:0;max-width:100%}
+.titlebar .segments button{padding-inline:12px;flex:auto}
+.titlebar .segments [data-sem="-1"]{color:var(--main)}
+@media(max-width:1160px){.titlebar .segments{width:100%}}
+@media(max-width:710px){
+  .titlebar .segments{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+  .titlebar .segments button{padding-inline:3px}
+}
+@media(max-width:470px){
+  .titlebar .segments{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:900px){.syncBar{flex-wrap:wrap;gap:10px}#syncText{width:100%}.syncBar button{margin-left:auto}}
 @media(max-width:520px){.syncBar{padding:12px;font-size:12px}.syncBar .primary,.syncBar .secondary{font-size:12px;padding:9px 11px}.syncBar .secondary{width:100%}.syncBar label{gap:1px}}

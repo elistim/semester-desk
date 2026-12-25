@@ -6,12 +6,31 @@
   const visibleText = el => compact(el?.innerText ?? el?.textContent);
   const get = (root,sel) => Array.from(root.querySelectorAll(sel));
   const sleep = n => new Promise(r=>setTimeout(r,n));
-  const guard = sem => [7,8,9].includes(sem) && location.origin==='https://lkstudy.tusur.ru'
-    && location.pathname==='/study/plan' && new URL(location.href).searchParams.get('sem')===String(sem);
+  const validTerm = n => Number.isInteger(n) && (n===-1 || n>=1 && n<=24);
+  const isPlan = url => url.origin==='https://lkstudy.tusur.ru' && url.pathname==='/study/plan';
+  function navigation(){
+    const terms=new Set();
+    let current=0;
+    for(const link of get(document,'.semesters-pagination a[href]')){
+      const url=new URL(link.getAttribute('href'),location.href);
+      const n=Number(url.searchParams.get('sem'));
+      if(!isPlan(url)||!validTerm(n))continue;
+      terms.add(n);
+      if(link.classList.contains('active'))current=n;
+    }
+    return {terms:[...terms].sort((a,b)=>b-a),current};
+  }
+  function guard(sem){
+    const url=new URL(location.href);
+    if(!isPlan(url))return false;
+    const param=url.searchParams.get('sem');
+    if(sem===0)return param===null || validTerm(Number(param));
+    return validTerm(sem) && (param===null ? navigation().current===sem : param===String(sem));
+  }
   function id(sem,name) {
     let value=0x811c9dc5;
     for (const char of lower(name)) value=Math.imul(value^char.charCodeAt(0),0x01000193);
-    return 's'+sem+'x'+(value>>>0).toString(36);
+    return (sem===-1?'p':'s'+sem)+'x'+(value>>>0).toString(36);
   }
   function parseRow(cells,subject) {
     const [label,grade,date]=cells.map(compact), title=lower(label);
@@ -20,7 +39,7 @@
     if(w)kind=(w[1]==='лабораторная'?'lab':'test')+w[2];
     else if(/^курсов(ой проект|ая работа)/.test(title))kind='project';
     else if(/^экзамен/.test(title))kind='exam';
-    else if(/^зачет с оценкой/.test(title))kind=/практик|первичных навыков научно/.test(lower(subject))?'practice':'graded';
+    else if(/^зачет с оценкой/.test(title))kind=/практик|первичных навыков научно|^научно-исследовательская работа$/.test(lower(subject))?'practice':'graded';
     else if(/^зачет/.test(title))kind='pass';
     else throw Error('unrecognized-row');
     const rest=w?title.slice(w[0].length):kind==='project'?title.replace(/^курсов(ой проект|ая работа)/,''):'';
@@ -71,7 +90,7 @@
       const panel=control&&document.getElementById(control)||container;
       if(!panel||panel===document.body)return null;
       if(!button.hasAttribute('aria-expanded')&&!panel.querySelector('table,.accordion-collapse,.collapse,[role=tabpanel]')&&!button.classList.contains('accordion-button'))return null;
-      return {button,name,panel};
+      return {button,name,panel,control};
     }).filter(Boolean)
   }
   async function scan(sem) {
@@ -106,19 +125,36 @@
         await sleep(180);
       }
       if(!items)throw Error('incomplete');
-      const code=id(sem,sub.name);
+      // Several parts can have identical titles and even identical assessment types.
+      const parts=found.filter(other=>lower(other.name)===lower(sub.name));
+      const part=parts.length>1?parts.indexOf(sub)+1:0;
+      const code=id(sem,part?sub.name+'|'+(sub.control||part):sub.name);
       if(list.some(c=>c.code===code))throw Error('duplicate');
-      list.push({name:sub.name,sem,code,items});
+      list.push({name:sub.name,sem,code,items,...(part?{part}:{})});
     }
     if(subjects().length!==found.length)throw Error('changed');
     return list;
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={parseRow,scan,tableItems};return}
+  async function read(sem){
+    if(!guard(sem))throw Error('page');
+    if(sem)return {courses:await scan(sem)};
+    for(let i=0;i<60;i++){
+      if(!guard(0))throw Error('page');
+      if(document.querySelector('input[type=password]'))throw Error('login');
+      const {terms,current}=navigation();
+      if(terms.some(n=>n>0)){
+        return {terms,current,courses:current?await scan(current):[]};
+      }
+      await sleep(250);
+    }
+    throw Error('navigation');
+  }
+  if(typeof module!=='undefined'&&module.exports){module.exports={parseRow,scan,tableItems,navigation,read};return}
   chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     if(sender.id!==chrome.runtime.id||sender.url!==chrome.runtime.getURL('index.html')||!guard(msg.sem))return;
     if(msg.op==='ready'){reply({ok:true});return}
     if(msg.op!=='read')return;
-    scan(msg.sem).then(courses=>reply({ok:true,courses})).catch(e=>reply({ok:false,reason:e.message}));
+    read(msg.sem).then(data=>reply({ok:true,...data})).catch(e=>reply({ok:false,reason:e.message}));
     return true;
   });
 })();
